@@ -23,7 +23,7 @@
       );
       for (const badge of badges) {
         const count = counts.get(badge.dataset.crossrefDoi.toLowerCase());
-        if (!Number.isSafeInteger(count) || count < 0) continue;
+        if (!Number.isSafeInteger(count) || count < 1) continue;
         badge.textContent = `${count.toLocaleString("en")} Crossref ${count === 1 ? "citation" : "citations"}`;
         badge.hidden = false;
       }
@@ -38,7 +38,24 @@
   const themeButton = document.querySelector(".theme-toggle");
   const menuButton = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".site-nav");
-  const storedTheme = localStorage.getItem("colour-scheme");
+  function readStoredTheme() {
+    try {
+      const value = localStorage.getItem("colour-scheme");
+      return value === "dark" || value === "light" ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function storeTheme(theme) {
+    try {
+      localStorage.setItem("colour-scheme", theme);
+    } catch {
+      // Storage can be blocked; the choice then lasts for this page only.
+    }
+  }
+
+  const storedTheme = readStoredTheme();
   const preferredDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 
   function applyTheme(theme) {
@@ -54,19 +71,49 @@
 
   themeButton?.addEventListener("click", () => {
     const next = root.dataset.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("colour-scheme", next);
+    storeTheme(next);
     applyTheme(next);
   });
 
-  menuButton?.addEventListener("click", () => {
-    const open = menuButton.getAttribute("aria-expanded") !== "true";
+  function isMenuOpen() {
+    return menuButton?.getAttribute("aria-expanded") === "true";
+  }
+
+  function setMenu(open, { returnFocus = false } = {}) {
+    if (!menuButton) return;
     menuButton.setAttribute("aria-expanded", String(open));
-    nav?.setAttribute("data-open", String(open));
+    if (open) {
+      nav?.setAttribute("data-open", "true");
+    } else {
+      nav?.removeAttribute("data-open");
+      if (returnFocus) menuButton.focus();
+    }
+  }
+
+  menuButton?.addEventListener("click", () => {
+    setMenu(!isMenuOpen());
   });
 
   nav?.addEventListener("click", (event) => {
     if (!event.target.closest("a")) return;
-    menuButton?.setAttribute("aria-expanded", "false");
-    nav.removeAttribute("data-open");
+    setMenu(false);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !isMenuOpen()) return;
+    setMenu(false, { returnFocus: true });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!isMenuOpen()) return;
+    if (nav?.contains(event.target) || menuButton?.contains(event.target)) return;
+    setMenu(false);
+  });
+
+  nav?.addEventListener("focusout", (event) => {
+    if (!isMenuOpen()) return;
+    const next = event.relatedTarget;
+    if (!next || nav.contains(next) || menuButton?.contains(next)) return;
+    setMenu(false);
   });
 })();

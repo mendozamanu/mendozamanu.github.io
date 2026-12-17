@@ -11,7 +11,19 @@
   <link rel="canonical" href="https://mendozamanu.github.io/publication/trento/">
   <link rel="icon" href="/media/icon_hu3518839863cab9d8db50f172980c2d5d_1651_32x32_fill_lanczos_center_2.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/assets/site.css?v=20261113-crossref">
+  <script>
+    (() => {
+      let theme = null;
+      try {
+        theme = localStorage.getItem("colour-scheme");
+      } catch {}
+      if (theme !== "dark" && theme !== "light") {
+        theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/site.css?v=20261217-audit">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Manuel Mendoza Hurtado">
   <meta property="og:title" content="A supervised approach for land use identification in Trento using mobile phone data as an alternative to unsupervised clustering techniques · Manuel Mendoza Hurtado">
@@ -50,6 +62,7 @@
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
         <a href="/#about">About</a>
 <a href="/#experience">Experience</a>
+<a href="/#education">Education</a>
 <a href="/publication/" aria-current="page">Publications</a>
 <a href="/project/thesis/">Thesis</a>
 <a href="/#contact">Contact</a>
@@ -96,12 +109,12 @@
           <div><dt>Published</dt><dd>9 February 2025</dd></div>
           <div><dt>Venue</dt><dd>Applied Sciences</dd></div>
           <div><dt>Reference</dt><dd>15(4), Article 1753</dd></div>
-          <div><dt>DOI</dt><dd><a href="https://doi.org/10.3390/app15041753">10.3390/app15041753</a></dd></div>
+          <div><dt>DOI</dt><dd><a href="https://doi.org/10.3390/app15041753" target="_blank" rel="noopener noreferrer">10.3390/app15041753<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a></dd></div>
         </dl>
         <div class="button-row ">
-    <a class="button button--small" href="https://www.mdpi.com/2076-3417/15/4/1753" target="_blank" rel="noopener noreferrer">Article<span aria-hidden="true"> ↗</span></a>
-<a class="button button--small" href="https://www.mdpi.com/2076-3417/15/4/1753/pdf" target="_blank" rel="noopener noreferrer">PDF<span aria-hidden="true"> ↗</span></a>
-<a class="button button--small" href="https://doi.org/10.3390/app15041753" target="_blank" rel="noopener noreferrer">DOI<span aria-hidden="true"> ↗</span></a>
+    <a class="button button--small" href="https://www.mdpi.com/2076-3417/15/4/1753" target="_blank" rel="noopener noreferrer">Article<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+<a class="button button--small" href="https://www.mdpi.com/2076-3417/15/4/1753/pdf" target="_blank" rel="noopener noreferrer">PDF<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+<a class="button button--small" href="https://doi.org/10.3390/app15041753" target="_blank" rel="noopener noreferrer">DOI<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
   </div>
         <div class="button-row" style="margin-top: .7rem"><a class="button button--small" href="/publication/trento/cite.bib" download>Download BibTeX</a></div>
       </aside>
@@ -122,6 +135,6 @@
       <p class="footer-meta">© 2026 Manuel Mendoza Hurtado</p>
     </div>
   </footer>
-  <script src="/assets/site.js?v=20261113-crossref" defer></script>
+  <script src="/assets/site.js?v=20261217-audit" defer></script>
 </body>
 </html>

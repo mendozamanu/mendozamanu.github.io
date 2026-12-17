@@ -21,6 +21,11 @@ The generated root files are committed because GitHub Pages serves the `master`
 branch directly. The external-link check requires network access and may be
 affected by publisher rate limits.
 
+When network access is available, `npm run build` also fetches Crossref
+citation counts and writes them into the pages (counts of zero are not shown).
+Without network access the badges stay hidden in the HTML and the browser
+loads them instead. Set `SKIP_CROSSREF=1` to skip the request.
+
 ## Public CV
 
 The English public CV is generated with ReportLab:

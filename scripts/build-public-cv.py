@@ -81,6 +81,7 @@ class CVDocTemplate(BaseDocTemplate):
             title="Public curriculum vitae - Manuel Mendoza Hurtado",
             author="Manuel Mendoza Hurtado",
             subject="Public academic curriculum vitae in English",
+            lang="en-GB",
         )
         frame = Frame(
             self.leftMargin,
@@ -293,9 +294,9 @@ def build_story():
                 "September 2025 - present",
                 "Temporary Lecturer (Profesor Sustituto)",
                 "University of Jaén",
-                "Teaching programming, databases, intelligent systems, mobile and "
-                "distributed systems, and introductory computing across engineering "
-                "degrees at the Escuela Politécnica Superior de Linares.",
+                "Teaching Programming II, Databases, Distributed Systems and "
+                "introductory computing (Informatics) across engineering degrees at "
+                "the Escuela Politécnica Superior de Linares.",
             ),
             experience(
                 "2025",
@@ -312,7 +313,7 @@ def build_story():
                 "geolocation data with advanced machine-learning methods.",
             ),
             experience(
-                "March - August 2020",
+                "March - September 2020",
                 "RCT Development Intern",
                 "Keysight Technologies",
                 "Software development and testing with C#, Visual Studio and 5G technologies.",

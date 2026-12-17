@@ -66,7 +66,7 @@ for (const publication of publications) {
     `Publication archive is missing ${publication.slug}`,
   );
   const detail = generatedHtml.find(([route]) => route === `/publication/${publication.slug}/`)?.[1];
-  const crossrefBadge = `data-crossref-doi="${escapeHtml(publication.doi)}" hidden`;
+  const crossrefBadge = `data-crossref-doi="${escapeHtml(publication.doi)}"`;
   assert(
     publication.doi
       ? detail?.includes(crossrefBadge) && publicationArchive.includes(crossrefBadge)
@@ -96,6 +96,7 @@ const stalePhrases = [
   "Information Processing & Management",
   "i52mehum@uco.es",
   "Rabanales",
+  "rendered directly in the page",
 ];
 for (const [route, html] of generatedHtml) {
   for (const phrase of stalePhrases) {
@@ -149,6 +150,19 @@ for (const route of requiredRoutes) {
   assert(
     sitemap.includes(`<loc>${site.baseUrl}${route}</loc>`),
     `Sitemap is missing ${route}`,
+  );
+}
+
+for (const publication of publications.filter(
+  (item) => item.status !== "Published",
+)) {
+  const detail = readFileSync(
+    join(root, "publication", publication.slug, "index.html"),
+    "utf8",
+  );
+  assert(
+    !detail.includes("datePublished") && !detail.includes("<dt>Published</dt>"),
+    `${publication.slug} is not published but shows a publication date`,
   );
 }
 

@@ -65,7 +65,7 @@
       <title>ML-proxkNN: Interpretable multi-label urban mapping from gridded mobile-network activity</title>
       <link>https://mendozamanu.github.io/publication/ml-proxknn/</link>
       <guid isPermaLink="true">https://mendozamanu.github.io/publication/ml-proxknn/</guid>
-      <pubDate>Thu, 01 Jan 2026 12:00:00 GMT</pubDate>
+      
       <description>A multi-label urban mapping method that uses grid adjacency during training to choose local neighbourhood sizes, evaluated on mobile-network data from Milan and Trento.</description>
     </item>
   </channel>

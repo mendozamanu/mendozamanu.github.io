@@ -3,6 +3,7 @@ import { site } from "./data.mjs";
 const navigation = [
   ["About", "/#about"],
   ["Experience", "/#experience"],
+  ["Education", "/#education"],
   ["Publications", "/publication/"],
   ["Thesis", "/project/thesis/"],
   ["Contact", "/#contact"],
@@ -46,6 +47,24 @@ export function slugLabel(slug) {
   );
 }
 
+let citationCounts = new Map();
+
+export function setCitationCounts(counts) {
+  citationCounts = new Map(
+    [...counts].map(([doi, count]) => [doi.toLowerCase(), count]),
+  );
+}
+
+export function citationLabel(count) {
+  return `${count.toLocaleString("en")} Crossref ${count === 1 ? "citation" : "citations"}`;
+}
+
+function citationBadge(doi) {
+  const count = citationCounts.get(doi.toLowerCase());
+  const known = Number.isSafeInteger(count) && count > 0;
+  return `<span class="badge" data-crossref-doi="${escapeHtml(doi)}"${known ? "" : " hidden"}>${known ? escapeHtml(citationLabel(count)) : ""}</span>`;
+}
+
 export function statusBadges(publication) {
   const statusClass =
     publication.status === "Published" ? "badge--published" : "badge--review";
@@ -53,7 +72,7 @@ export function statusBadges(publication) {
     <span class="badge ${statusClass}">${escapeHtml(publication.status)}</span>
     <span class="badge badge--type">${escapeHtml(publication.type)}</span>
     ${publication.openAccess ? '<span class="badge badge--open">Open access</span>' : ""}
-    ${publication.doi ? `<span class="badge" data-crossref-doi="${escapeHtml(publication.doi)}" hidden></span>` : ""}
+    ${publication.doi ? citationBadge(publication.doi) : ""}
   </div>`;
 }
 
@@ -73,13 +92,19 @@ export function linkButtons(links, extraClass = "") {
     ${links
       .map(({ label, url }) => {
         const external = /^https?:\/\//.test(url);
-        return `<a class="button button--small" href="${escapeHtml(url)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(label)}${external ? '<span aria-hidden="true"> ↗</span>' : ""}</a>`;
+        return `<a class="button button--small" href="${escapeHtml(url)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(label)}${external ? `<span aria-hidden="true"> ↗</span>${newTabNote}` : ""}</a>`;
       })
       .join("\n")}
   </div>`;
 }
 
-export function publicationCard(publication, { compact = false } = {}) {
+export const newTabNote = '<span class="sr-only"> (opens in a new tab)</span>';
+
+export function publicationCard(
+  publication,
+  { compact = false, headingLevel = 3 } = {},
+) {
+  const heading = `h${headingLevel}`;
   return `<article class="publication-card${publication.featured ? " publication-card--featured" : ""}${compact ? " publication-card--compact" : ""}">
     <div class="publication-card__meta">
       <span>${escapeHtml(String(publication.year))}</span>
@@ -87,12 +112,13 @@ export function publicationCard(publication, { compact = false } = {}) {
       <span>${escapeHtml(publication.venue)}</span>
     </div>
     ${statusBadges(publication)}
-    <h3><a href="/publication/${escapeHtml(publication.slug)}/">${escapeHtml(publication.title)}</a></h3>
+    <${heading}><a href="/publication/${escapeHtml(publication.slug)}/">${escapeHtml(publication.title)}</a></${heading}>
     <p class="authors">${authorsInline(publication.authors)}</p>
+    ${publication.authorNote ? `<p class="author-note">${escapeHtml(publication.authorNote)}</p>` : ""}
     <p>${escapeHtml(publication.summary)}</p>
     <div class="publication-card__footer">
-      <a class="text-link" href="/publication/${escapeHtml(publication.slug)}/">Read publication details <span aria-hidden="true">→</span></a>
-      ${publication.doi ? `<a class="doi-link" href="https://doi.org/${escapeHtml(publication.doi)}" target="_blank" rel="noopener noreferrer">doi:${escapeHtml(publication.doi)}</a>` : ""}
+      <a class="text-link" href="/publication/${escapeHtml(publication.slug)}/" tabindex="-1" aria-hidden="true">Read publication details <span>→</span></a>
+      ${publication.doi ? `<a class="doi-link" href="https://doi.org/${escapeHtml(publication.doi)}" target="_blank" rel="noopener noreferrer">doi:${escapeHtml(publication.doi)}<span aria-hidden="true"> ↗</span>${newTabNote}</a>` : ""}
     </div>
   </article>`;
 }
@@ -183,6 +209,18 @@ export function page({
   <link rel="canonical" href="${canonical}">
   <link rel="icon" href="/media/icon_hu3518839863cab9d8db50f172980c2d5d_1651_32x32_fill_lanczos_center_2.png">
   <link rel="manifest" href="/manifest.webmanifest">
+  <script>
+    (() => {
+      let theme = null;
+      try {
+        theme = localStorage.getItem("colour-scheme");
+      } catch {}
+      if (theme !== "dark" && theme !== "light") {
+        theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <link rel="stylesheet" href="/assets/site.css?v=${escapeHtml(site.assetVersion)}">
   <meta property="og:type" content="${escapeHtml(type)}">
   <meta property="og:site_name" content="${escapeHtml(site.name)}">

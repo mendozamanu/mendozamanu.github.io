@@ -12,8 +12,9 @@ export const site = {
     "Manuel Mendoza Hurtado is a university lecturer and PhD-qualified researcher specialising in human mobility, geospatial machine learning and multi-label learning.",
   searchConsoleVerification: "4GIsBlSV0D_iuNhKqkfmgiy9jSp_yG9Yu9_gJnMTjuM",
   copyrightYear: 2026,
-  assetVersion: "20261113-crossref",
+  assetVersion: "20261217-audit",
   profileImage: "/assets/profile.png",
+  profilePhoto: "/assets/profile.webp",
   analytics: {
     provider: "GoatCounter",
     scriptUrl: "https://gc.zgo.at/count.js",
@@ -97,7 +98,7 @@ export const site = {
       period: "September 2025–present",
       location: "Linares, Spain",
       detail:
-        "Lecturer in the Department of Computer Science at the Escuela Politécnica Superior de Linares, teaching programming, databases, intelligent systems, mobile and distributed systems, and introductory computing across engineering degrees.",
+        "Lecturer in the Department of Computer Science at the Escuela Politécnica Superior de Linares, teaching Programming II, Databases, Distributed Systems and introductory computing (Informatics) across engineering degrees.",
       url: "https://www.ujaen.es/",
       logo: "/media/icons/brands/org-uja.png",
     },
@@ -124,7 +125,7 @@ export const site = {
     {
       role: "RCT Development Intern",
       institution: "Keysight Technologies",
-      period: "March–August 2020",
+      period: "March–September 2020",
       location: "Málaga, Spain",
       detail:
         "Software development and testing with C#, Visual Studio and 5G technologies.",
