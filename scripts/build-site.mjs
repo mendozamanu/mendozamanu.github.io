@@ -22,13 +22,57 @@ import {
   linkButtons,
   page,
   publicationCard,
+  newTabNote,
   redirectPage,
+  setCitationCounts,
   slugLabel,
   statusBadges,
   tagPills,
 } from "../site-src/templates.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+// Citation counts are written into the pages at build time so they appear
+// with the page. Without network access the badges stay hidden and the
+// browser script fills them in, as before.
+async function fetchCitationCounts() {
+  const dois = [
+    ...new Set(
+      publications
+        .filter((publication) => publication.doi)
+        .map((publication) => publication.doi.toLowerCase()),
+    ),
+  ].sort();
+  if (!dois.length) return new Map();
+  const url = new URL("https://api.crossref.org/works");
+  url.search = new URLSearchParams({
+    filter: dois.map((doi) => `doi:${doi}`).join(","),
+    select: "DOI,is-referenced-by-count",
+    rows: String(dois.length),
+  });
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const { message } = await response.json();
+    const counts = new Map(
+      message.items.map((work) => [
+        work.DOI.toLowerCase(),
+        work["is-referenced-by-count"],
+      ]),
+    );
+    console.log(`Fetched Crossref citation counts for ${counts.size} DOIs.`);
+    return counts;
+  } catch (error) {
+    console.warn(
+      `Crossref citation counts unavailable (${error.message}); badges will load in the browser.`,
+    );
+    return new Map();
+  }
+}
+
+if (process.env.SKIP_CROSSREF !== "1") {
+  setCitationCounts(await fetchCitationCounts());
+}
 const outputDirectories = [
   "admin",
   "assets",
@@ -81,6 +125,7 @@ copy("site-src/libre-baskerville-regular.ttf", "assets/libre-baskerville-regular
 copy("site-src/libre-baskerville-bold.ttf", "assets/libre-baskerville-bold.ttf");
 copy("site-src/site.js", "assets/site.js");
 copy("site-src/profile.png", "assets/profile.png");
+copy("site-src/profile.webp", "assets/profile.webp");
 if (existsSync(join(root, "site-src", "og.png"))) {
   copy("site-src/og.png", "assets/og.png");
 }
@@ -133,7 +178,7 @@ const homeContent = `
     </div>
     <div class="hero-portrait">
       <div class="hero-photo-frame">
-        <img src="${escapeHtml(site.profileImage)}?v=${escapeHtml(site.assetVersion)}" alt="Portrait of ${escapeHtml(site.name)}" width="1368" height="1368" fetchpriority="high">
+        <img src="${escapeHtml(site.profilePhoto)}?v=${escapeHtml(site.assetVersion)}" alt="Portrait of ${escapeHtml(site.name)}" width="824" height="824" fetchpriority="high">
       </div>
     </div>
   </div>
@@ -143,7 +188,8 @@ const homeContent = `
   <div class="shell">
     <div class="section-header">
       <div>
-        <h2 id="about-title">Machine learning grounded in place.</h2>
+        <h2 id="about-title">About</h2>
+        <p class="section-tagline">Machine learning grounded in place.</p>
       </div>
       <p>My work develops interpretable, transferable methods for learning from mobile-network and geolocated digital traces.</p>
     </div>
@@ -165,7 +211,8 @@ const homeContent = `
   <div class="shell">
     <div class="section-header">
       <div>
-        <h2 id="experience-title">Research and university teaching.</h2>
+        <h2 id="experience-title">Experience</h2>
+        <p class="section-tagline">Research and university teaching.</p>
       </div>
       <p>Academic and technical experience spanning machine learning research, software engineering and teaching in computer science.</p>
     </div>
@@ -176,12 +223,12 @@ const homeContent = `
             <p class="timeline-period">${escapeHtml(item.period)}</p>
             <div>
               <h3>${escapeHtml(item.role)}</h3>
-              <a class="timeline-institution" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.institution)}</a>
+              <a class="timeline-institution" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.institution)}<span aria-hidden="true"> ↗</span>${newTabNote}</a>
               <p class="timeline-detail">${escapeHtml(item.location)} · ${escapeHtml(item.detail)}</p>
             </div>
-            <a class="timeline-logo" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(item.institution)}">
+            <span class="timeline-logo">
               <img src="${escapeHtml(item.logo)}" alt="" loading="lazy">
-            </a>
+            </span>
           </article>`,
         )
         .join("\n")}
@@ -193,7 +240,8 @@ const homeContent = `
   <div class="shell">
     <div class="section-header">
       <div>
-        <h2 id="education-title">Academic background.</h2>
+        <h2 id="education-title">Education</h2>
+        <p class="section-tagline">Academic background.</p>
       </div>
       <p>A computing background developed through software engineering, telematics and advanced doctoral research.</p>
     </div>
@@ -227,7 +275,8 @@ const homeContent = `
   <div class="shell">
     <div class="section-header">
       <div>
-        <h2 id="recent-title">Mobility, geography and multi-label learning.</h2>
+        <h2 id="recent-title">Recent publications</h2>
+        <p class="section-tagline">Mobility, geography and multi-label learning.</p>
       </div>
       <p>The publication record spans population-pattern identification, cross-border mobility and locally adaptive classification.</p>
     </div>
@@ -264,7 +313,8 @@ const homeContent = `
 <section class="section section--surface" id="contact" aria-labelledby="contact-title">
   <div class="shell contact-grid">
     <div>
-      <h2 id="contact-title">Let’s talk about research and collaboration.</h2>
+      <h2 id="contact-title">Contact</h2>
+      <p class="section-tagline">Let’s talk about research and collaboration.</p>
       <p>The most reliable way to reach me is through my University of Jaén address.</p>
       <a class="contact-email" href="mailto:${escapeHtml(site.email)}">${escapeHtml(site.email)}</a>
       <div class="button-row">
@@ -309,7 +359,7 @@ const publicationArchive = `
   <div class="shell">
     <p class="eyebrow">Research output</p>
     <h1>Publications</h1>
-    <p class="page-hero__lead">Peer-reviewed work and current manuscripts in human mobility, geospatial machine learning and multi-label classification. Every record below is rendered directly in the page.</p>
+    <p class="page-hero__lead">Peer-reviewed work and current manuscripts in human mobility, geospatial machine learning and multi-label classification.</p>
     <p class="page-hero__meta">${published.length} published articles · ${manuscripts.length} manuscript under review</p>
   </div>
 </section>
@@ -364,17 +414,23 @@ for (const publication of publications) {
     headline: publication.title,
     name: publication.title,
     url: `${site.baseUrl}/publication/${publication.slug}/`,
-    datePublished: publication.date,
+    ...(publication.status === "Published"
+      ? { datePublished: publication.date }
+      : { creativeWorkStatus: publication.status }),
     author: publication.authors.map((author) => ({
       "@type": "Person",
       name: author,
     })),
     about: publication.tags.map(slugLabel),
     abstract: publication.abstract,
-    isPartOf: {
-      "@type": "Periodical",
-      name: publication.venue,
-    },
+    ...(publication.status === "Published"
+      ? {
+          isPartOf: {
+            "@type": "Periodical",
+            name: publication.venue,
+          },
+        }
+      : {}),
     ...(publication.doi
       ? {
           sameAs: `https://doi.org/${publication.doi}`,
@@ -408,10 +464,12 @@ for (const publication of publications) {
       <aside class="publication-side aside-card" aria-label="Publication information">
         <h3>Publication details</h3>
         <dl class="metadata-list">
-          <div><dt>Published</dt><dd>${formatDate(publication.date)}</dd></div>
+          ${publication.status === "Published"
+            ? `<div><dt>Published</dt><dd>${formatDate(publication.date)}</dd></div>`
+            : `<div><dt>Status</dt><dd>${escapeHtml(publication.status)}</dd></div>`}
           <div><dt>Venue</dt><dd>${escapeHtml(publication.venue)}</dd></div>
           <div><dt>Reference</dt><dd>${escapeHtml(publication.publicationDetail)}</dd></div>
-          ${publication.doi ? `<div><dt>DOI</dt><dd><a href="https://doi.org/${escapeHtml(publication.doi)}">${escapeHtml(publication.doi)}</a></dd></div>` : ""}
+          ${publication.doi ? `<div><dt>DOI</dt><dd><a href="https://doi.org/${escapeHtml(publication.doi)}" target="_blank" rel="noopener noreferrer">${escapeHtml(publication.doi)}<span aria-hidden="true"> ↗</span>${newTabNote}</a></dd></div>` : ""}
         </dl>
         ${linkButtons(publication.links)}
         ${publication.bibtex ? `<div class="button-row" style="margin-top: .7rem"><a class="button button--small" href="/publication/${escapeHtml(publication.slug)}/cite.bib" download>Download BibTeX</a></div>` : ""}
@@ -543,7 +601,7 @@ for (const tag of tags) {
       description: `${tag.label} publications by ${site.name}.`,
       path: `/tag/${tag.slug}/`,
       content: `<section class="page-hero"><div class="shell"><p class="eyebrow">Research topic</p><h1>${escapeHtml(tag.label)}</h1><p class="page-hero__lead">${tag.publications.length} publication${tag.publications.length === 1 ? "" : "s"} in this topic.</p></div></section>
-        <section class="archive-section"><div class="shell"><div class="publication-grid">${tag.publications.map((publication) => publicationCard(publication)).join("\n")}</div></div></section>`,
+        <section class="archive-section"><div class="shell"><div class="publication-grid">${tag.publications.map((publication) => publicationCard(publication, { headingLevel: 2 })).join("\n")}</div></div></section>`,
       ogImage: hasOgImage,
     }),
   );
@@ -597,7 +655,7 @@ function rssItem(publication) {
       <title>${escapeHtml(publication.title)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
-      <pubDate>${new Date(`${publication.date}T12:00:00Z`).toUTCString()}</pubDate>
+      ${publication.status === "Published" ? `<pubDate>${new Date(`${publication.date}T12:00:00Z`).toUTCString()}</pubDate>` : ""}
       <description>${escapeHtml(publication.summary)}</description>
     </item>`;
 }

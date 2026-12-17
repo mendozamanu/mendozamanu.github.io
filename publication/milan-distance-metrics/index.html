@@ -11,7 +11,19 @@
   <link rel="canonical" href="https://mendozamanu.github.io/publication/milan-distance-metrics/">
   <link rel="icon" href="/media/icon_hu3518839863cab9d8db50f172980c2d5d_1651_32x32_fill_lanczos_center_2.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="/assets/site.css?v=20261113-crossref">
+  <script>
+    (() => {
+      let theme = null;
+      try {
+        theme = localStorage.getItem("colour-scheme");
+      } catch {}
+      if (theme !== "dark" && theme !== "light") {
+        theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/site.css?v=20261217-audit">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Manuel Mendoza Hurtado">
   <meta property="og:title" content="Distance metrics for multi-label urban function and density classification from mobile phone data: A Milan benchmark · Manuel Mendoza Hurtado">
@@ -50,6 +62,7 @@
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
         <a href="/#about">About</a>
 <a href="/#experience">Experience</a>
+<a href="/#education">Education</a>
 <a href="/publication/" aria-current="page">Publications</a>
 <a href="/project/thesis/">Thesis</a>
 <a href="/#contact">Contact</a>
@@ -98,11 +111,11 @@
           <div><dt>Published</dt><dd>10 November 2026</dd></div>
           <div><dt>Venue</dt><dd>GeoInformatica</dd></div>
           <div><dt>Reference</dt><dd>30(2), Article 37</dd></div>
-          <div><dt>DOI</dt><dd><a href="https://doi.org/10.1007/s10707-026-00598-8">10.1007/s10707-026-00598-8</a></dd></div>
+          <div><dt>DOI</dt><dd><a href="https://doi.org/10.1007/s10707-026-00598-8" target="_blank" rel="noopener noreferrer">10.1007/s10707-026-00598-8<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a></dd></div>
         </dl>
         <div class="button-row ">
-    <a class="button button--small" href="https://link.springer.com/article/10.1007/s10707-026-00598-8" target="_blank" rel="noopener noreferrer">Article<span aria-hidden="true"> ↗</span></a>
-<a class="button button--small" href="https://doi.org/10.1007/s10707-026-00598-8" target="_blank" rel="noopener noreferrer">DOI<span aria-hidden="true"> ↗</span></a>
+    <a class="button button--small" href="https://link.springer.com/article/10.1007/s10707-026-00598-8" target="_blank" rel="noopener noreferrer">Article<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+<a class="button button--small" href="https://doi.org/10.1007/s10707-026-00598-8" target="_blank" rel="noopener noreferrer">DOI<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>
   </div>
         <div class="button-row" style="margin-top: .7rem"><a class="button button--small" href="/publication/milan-distance-metrics/cite.bib" download>Download BibTeX</a></div>
       </aside>
@@ -123,6 +136,6 @@
       <p class="footer-meta">© 2026 Manuel Mendoza Hurtado</p>
     </div>
   </footer>
-  <script src="/assets/site.js?v=20261113-crossref" defer></script>
+  <script src="/assets/site.js?v=20261217-audit" defer></script>
 </body>
 </html>
