@@ -133,7 +133,7 @@ export const site = {
       logo: "/media/icons/brands/org-ks.svg",
     },
     {
-      role: "Research Scholarship",
+      role: "Undergraduate Research Fellow",
       institution: "University of Córdoba",
       period: "October 2018–June 2019",
       location: "Córdoba, Spain",
